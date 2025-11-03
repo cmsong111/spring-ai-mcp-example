@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: article-server
+
+  main:
+    web-application-type: none
+    banner-mode: off
+
+  ai:
+    mcp:
+      server:
+        name: article-server
+        version: 0.0.1-SNAPSHOT
+        stdio: true
+
+logging:
+  level:
+    org.springframework.ai.mcp: TRACE
+    com.fasterxml.jackson.databind: TRACE
+
