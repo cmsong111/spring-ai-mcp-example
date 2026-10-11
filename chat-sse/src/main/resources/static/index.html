@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spring AI - SSE Streaming Chat</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f7f9fc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: #333;
+    }
+    .chat-container {
+      width: 100%;
+      max-width: 720px;
+      height: 90vh;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chat-header {
+      padding: 16px 20px;
+      background: #2b5cff;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .chat-header h1 {
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+    .badge {
+      background: rgba(255,255,255,0.2);
+      font-size: 0.75rem;
+      padding: 4px 8px;
+      border-radius: 12px;
+    }
+    .chat-messages {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .message {
+      display: flex;
+      flex-direction: column;
+      max-width: 80%;
+      line-height: 1.5;
+      font-size: 0.95rem;
+    }
+    .message.user {
+      align-self: flex-end;
+    }
+    .message.user .bubble {
+      background: #2b5cff;
+      color: #fff;
+      border-radius: 16px 16px 2px 16px;
+    }
+    .message.bot {
+      align-self: flex-start;
+    }
+    .message.bot .bubble {
+      background: #f0f3f8;
+      color: #1e293b;
+      border-radius: 16px 16px 16px 2px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .bubble {
+      padding: 12px 16px;
+    }
+    .chat-input-area {
+      padding: 16px 20px;
+      border-top: 1px solid #eef2f6;
+      display: flex;
+      gap: 10px;
+      background: #fafbfc;
+    }
+    .chat-input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1px solid #d1d9e6;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .chat-input:focus {
+      border-color: #2b5cff;
+    }
+    .send-btn, .reset-btn {
+      padding: 0 20px;
+      background: #2b5cff;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .send-btn:hover {
+      background: #1c4ae0;
+    }
+    .send-btn:disabled {
+      background: #a0b3ff;
+      cursor: not-allowed;
+    }
+    .reset-btn {
+      background: #64748b;
+    }
+    .reset-btn:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body>
+
+<div class="chat-container">
+  <div class="chat-header">
+    <div>
+      <h1>Spring AI 실시간 스트리밍 대화</h1>
+      <span style="font-size: 0.8rem; opacity: 0.9;">Server-Sent Events (SSE) & ChatMemory</span>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center;">
+      <span class="badge" id="convIdBadge">Session: new</span>
+      <button class="reset-btn" id="resetBtn" title="새 대화 시작">리셋</button>
+    </div>
+  </div>
+
+  <div class="chat-messages" id="messages">
+    <div class="message bot">
+      <div class="bubble">안녕하세요! Spring AI 실시간 SSE 스트리밍 채팅 예제입니다. 궁금한 점을 입력해 보세요.</div>
+    </div>
+  </div>
+
+  <div class="chat-input-area">
+    <input type="text" id="userInput" class="chat-input" placeholder="메시지를 입력하세요 (Enter 키로 전송)..." autocomplete="off" />
+    <button id="sendBtn" class="send-btn">전송</button>
+  </div>
+</div>
+
+<script>
+  let conversationId = 'sess-' + Math.random().toString(36).substring(2, 9);
+  document.getElementById('convIdBadge').textContent = `Session: ${conversationId}`;
+
+  const messagesContainer = document.getElementById('messages');
+  const userInput = document.getElementById('userInput');
+  const sendBtn = document.getElementById('sendBtn');
+  const resetBtn = document.getElementById('resetBtn');
+
+  function appendMessage(text, role) {
+    const msgDiv = document.createElement('div');
+    msgDiv.className = `message ${role}`;
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.textContent = text;
+    msgDiv.appendChild(bubble);
+    messagesContainer.appendChild(msgDiv);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    return bubble;
+  }
+
+  async function sendMessage() {
+    const text = userInput.value.trim();
+    if (!text) return;
+
+    appendMessage(text, 'user');
+    userInput.value = '';
+    userInput.disabled = true;
+    sendBtn.disabled = true;
+
+    const botBubble = appendMessage('', 'bot');
+
+    try {
+      const url = `/api/chat/stream?message=${encodeURIComponent(text)}&conversationId=${encodeURIComponent(conversationId)}`;
+      const eventSource = new EventSource(url);
+
+      eventSource.onmessage = (event) => {
+        botBubble.textContent += event.data;
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      };
+
+      eventSource.onerror = (err) => {
+        eventSource.close();
+        userInput.disabled = false;
+        sendBtn.disabled = false;
+        userInput.focus();
+      };
+    } catch (err) {
+      botBubble.textContent = "오류가 발생했습니다: " + err.message;
+      userInput.disabled = false;
+      sendBtn.disabled = false;
+    }
+  }
+
+  sendBtn.addEventListener('click', sendMessage);
+  userInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  resetBtn.addEventListener('click', () => {
+    conversationId = 'sess-' + Math.random().toString(36).substring(2, 9);
+    document.getElementById('convIdBadge').textContent = `Session: ${conversationId}`;
+    messagesContainer.innerHTML = '';
+    appendMessage('새로운 세션이 시작되었습니다. 무엇이든 물어보세요!', 'bot');
+  });
+</script>
+
+</body>
+</html>
