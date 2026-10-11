@@ -1,0 +1,32 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: chat-memory-redis
+  ai:
+    google:
+      genai:
+        api-key: ${SPRING_AI_GOOGLE_GENAI_API_KEY:demo-key}
+        chat:
+          model: gemini-3.5-flash-lite
+    chat:
+      memory:
+        repository:
+          redis:
+            host: localhost
+            port: 6379
+            # Redis 키 접두사: chat-memory:{conversationId}:{timestamp}
+            key-prefix: "chat-memory:"
+            index-name: chat-memory-idx
+            # 대화가 없으면 하루 뒤 자동 만료
+            time-to-live: 24h
+
+# 슬라이딩 윈도우 크기: 대화별로 최근 N개 메시지만 유지하여 프롬프트 토큰 비용을 제어합니다.
+app:
+  chat-memory:
+    max-messages: 10
+
+logging:
+  level:
+    io.github.cmsong111.chat_memory_redis: DEBUG

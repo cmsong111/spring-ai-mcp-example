@@ -1,0 +1,45 @@
+server:
+  port: 8091
+
+spring:
+  application:
+    name: mcp-client
+  profiles:
+    # http: mcp-server-webmvc(8092)에 Streamable HTTP로 연결
+    # stdio: mcp-server-stdio bootJar를 자식 프로세스로 실행해 STDIO로 연결
+    # 두 서버를 동시에 연결하려면 --spring.profiles.active=http,stdio
+    default: http
+  ai:
+    google:
+      genai:
+        api-key: ${SPRING_AI_GOOGLE_GENAI_API_KEY:demo-key}
+        chat:
+          model: gemini-3.5-flash-lite
+    mcp:
+      client:
+        name: spring-ai-mcp-client
+        version: 0.1.0
+        type: sync
+        request-timeout: 30s
+        # MCP 도구를 ToolCallbackProvider로 자동 변환 (기본값 true)
+        toolcallback:
+          enabled: true
+
+# 서버(serverInfo.name)별로 Gemini에게 노출할 도구 허용 목록
+# 삭제/취소처럼 되돌릴 수 없는 도구(deleteArticle, cancel_order)는 의도적으로 제외합니다.
+app:
+  mcp:
+    allowed-tools:
+      article-server:
+        - createArticle
+        - getArticle
+        - listArticles
+        - updateArticle
+      order-server:
+        - get_order_status
+        - list_orders_by_customer
+
+logging:
+  level:
+    org.springframework.ai.chat.client.advisor: DEBUG
+    io.github.cmsong111.mcp_client: DEBUG

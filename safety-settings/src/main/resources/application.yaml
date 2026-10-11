@@ -1,0 +1,22 @@
+server:
+  port: 8087
+
+spring:
+  application:
+    name: safety-settings
+  ai:
+    google:
+      genai:
+        api-key: ${SPRING_AI_GOOGLE_GENAI_API_KEY:demo-key}
+        chat:
+          model: gemini-3.5-flash-lite
+          # 애플리케이션 전역 기본 안전 설정 (요청 단위 옵션으로 덮어쓸 수 있습니다)
+          safety-settings:
+            - category: HARM_CATEGORY_HATE_SPEECH
+              threshold: BLOCK_MEDIUM_AND_ABOVE
+            - category: HARM_CATEGORY_HARASSMENT
+              threshold: BLOCK_MEDIUM_AND_ABOVE
+            - category: HARM_CATEGORY_SEXUALLY_EXPLICIT
+              threshold: BLOCK_MEDIUM_AND_ABOVE
+            - category: HARM_CATEGORY_DANGEROUS_CONTENT
+              threshold: BLOCK_MEDIUM_AND_ABOVE

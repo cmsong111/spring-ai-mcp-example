@@ -9,5 +9,13 @@ spring:
       genai:
         api-key: ${SPRING_AI_GOOGLE_GENAI_API_KEY:demo-key}
         chat:
-          options:
-            model: gemini-3.5-flash-lite
+          # Spring AI 2.0.1부터 chat.options.* 대신 chat.* 경로를 사용합니다. (chat.options.*는 deprecated)
+          model: gemini-3.5-flash-lite
+  mvc:
+    async:
+      # Flux 반환 시 비동기 요청 타임아웃 (긴 답변 스트리밍 대비)
+      request-timeout: 3m
+
+logging:
+  level:
+    io.github.cmsong111.chat_sse: DEBUG

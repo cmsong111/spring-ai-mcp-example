@@ -2,6 +2,8 @@ package io.github.cmsong111.generate_text.controller
 
 import io.github.cmsong111.generate_text.dto.BookRecommendation
 import io.github.cmsong111.generate_text.dto.GenerationRequest
+import io.github.cmsong111.generate_text.dto.ModelGenerationResponse
+import io.github.cmsong111.generate_text.dto.ModelTier
 import io.github.cmsong111.generate_text.service.TextGenerationService
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
@@ -34,6 +36,18 @@ class TextGenerationController(
             textGenerationService.generateSimple(request.prompt)
         }
         return ResponseEntity.ok(mapOf("result" to result))
+    }
+
+    /**
+     * 요청 단위 모델 스위칭 API
+     * 예시: GET /api/generate/model?tier=REASONING&prompt=1부터 100까지 소수의 합은?
+     */
+    @GetMapping("/model")
+    fun generateWithModel(
+        @RequestParam(defaultValue = "FAST") tier: ModelTier,
+        @RequestParam prompt: String
+    ): ResponseEntity<ModelGenerationResponse> {
+        return ResponseEntity.ok(textGenerationService.generateWithModel(tier, prompt))
     }
 
     /**

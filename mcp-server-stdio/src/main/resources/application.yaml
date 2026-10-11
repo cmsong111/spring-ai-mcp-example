@@ -4,17 +4,25 @@ spring:
 
   main:
     web-application-type: none
+    # STDIO 전송에서는 stdout이 곧 JSON-RPC 채널이므로 배너 출력을 막습니다.
     banner-mode: off
 
   ai:
     mcp:
       server:
         name: article-server
-        version: 0.0.1-SNAPSHOT
+        version: 0.1.0
         stdio: true
 
+# STDIO MCP 서버는 stdout으로 JSON-RPC 메시지를 주고받습니다.
+# 콘솔(stdout) 로그가 한 줄이라도 섞이면 클라이언트가 메시지를 파싱하지 못해 연결이 끊어지므로,
+# 콘솔 로깅을 끄고 파일로만 기록합니다.
 logging:
+  console:
+    enabled: false
+  file:
+    name: ${java.io.tmpdir}/article-server.log
   level:
-    org.springframework.ai.mcp: TRACE
-    com.fasterxml.jackson.databind: TRACE
-
+    root: INFO
+    # 프로토콜 메시지를 확인하고 싶을 때만 DEBUG/TRACE로 올립니다 (파일에만 기록됨).
+    org.springframework.ai.mcp: DEBUG

@@ -1,0 +1,7 @@
+# Redis 8 (Open Source)에는 RedisChatMemoryRepository가 사용하는 Redis Query Engine(FT.*)과 JSON(JSON.*)이 기본 포함되어 있습니다.
+# bootRun 시 spring-boot-docker-compose가 이 파일을 감지해 컨테이너를 자동으로 기동합니다.
+services:
+  redis:
+    image: redis:8
+    ports:
+      - "6379:6379"

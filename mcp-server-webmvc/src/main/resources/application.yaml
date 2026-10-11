@@ -1,0 +1,22 @@
+server:
+  port: 8092
+
+spring:
+  application:
+    name: mcp-server-webmvc
+  ai:
+    mcp:
+      server:
+        name: order-server
+        version: 0.1.0
+        type: sync
+        instructions: "주문 조회/취소 도구와 주문 상세 리소스를 제공하는 쇼핑몰 주문 MCP 서버입니다."
+        # streamable(기본값, 권장) | sse(레거시 HTTP+SSE) | stateless
+        protocol: streamable
+        streamable-http:
+          mcp-endpoint: /mcp
+          keep-alive-interval: 30s
+
+logging:
+  level:
+    org.springframework.ai.mcp: DEBUG

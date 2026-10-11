@@ -1,0 +1,22 @@
+server:
+  port: 8095
+
+spring:
+  application:
+    name: context-caching
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+  ai:
+    google:
+      genai:
+        api-key: ${SPRING_AI_GOOGLE_GENAI_API_KEY:demo-key}
+        chat:
+          model: gemini-3.5-flash-lite
+          # GoogleGenAiUsage(cachedContentTokenCount 포함)를 응답 메타데이터로 받기 위한 설정
+          include-extended-usage-metadata: true
+
+logging:
+  level:
+    org.springframework.ai.google.genai: DEBUG

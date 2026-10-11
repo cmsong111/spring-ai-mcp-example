@@ -1,0 +1,29 @@
+server:
+  port: 8094
+
+spring:
+  application:
+    name: rag-pgvector
+  docker:
+    compose:
+      lifecycle-management: start-only
+  ai:
+    google:
+      genai:
+        api-key: ${SPRING_AI_GOOGLE_GENAI_API_KEY:demo-key}
+        chat:
+          model: gemini-3.5-flash-lite
+        # 임베딩 모델은 챗 모델과 별도의 연결 설정을 사용하므로 API 키를 한 번 더 지정합니다.
+        embedding:
+          api-key: ${SPRING_AI_GOOGLE_GENAI_API_KEY:demo-key}
+          text:
+            model: gemini-embedding-001
+            # gemini-embedding-001의 기본 차원(3072)은 pgvector HNSW 인덱스 한도(2000)를 넘으므로 768로 축소합니다.
+            dimensions: 768
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+        index-type: hnsw
+        distance-type: cosine-distance
+        dimensions: 768
+        table-name: vector_store

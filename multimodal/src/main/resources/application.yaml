@@ -1,0 +1,17 @@
+server:
+  port: 8086
+
+spring:
+  application:
+    name: multimodal
+  servlet:
+    multipart:
+      # Gemini 인라인 데이터 요청은 전체 20MB 이하로 제한됩니다.
+      max-file-size: 15MB
+      max-request-size: 15MB
+  ai:
+    google:
+      genai:
+        api-key: ${SPRING_AI_GOOGLE_GENAI_API_KEY:demo-key}
+        chat:
+          model: gemini-3.5-flash-lite

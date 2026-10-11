@@ -1,0 +1,26 @@
+server:
+  port: 8088
+
+spring:
+  application:
+    name: tool-calling
+  ai:
+    google:
+      genai:
+        api-key: ${SPRING_AI_GOOGLE_GENAI_API_KEY:demo-key}
+        chat:
+          model: gemini-3.5-flash-lite
+    tools:
+      # 도구 내부 예외를 애플리케이션으로 던지지 않고, 예외 메시지를 모델에게 도구 결과로 돌려줍니다.
+      throw-exception-on-error: false
+      limits:
+        # 한 턴(turn) 안에서 동일 도구를 무한 반복 호출하는 상황을 막는 안전장치
+        max-calls-per-tool-default: 5
+        max-total-tool-calls: 10
+        on-limit-exceeded: return-error-response
+
+logging:
+  level:
+    io.github.cmsong111.tool_calling: DEBUG
+    # 도구 호출 매니저의 실행 로그 (어떤 도구가 어떤 인자로 호출되었는지)
+    org.springframework.ai.model.tool: DEBUG

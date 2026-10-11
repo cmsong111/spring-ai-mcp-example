@@ -1,0 +1,26 @@
+server:
+  port: 8090
+
+spring:
+  application:
+    name: tool-search
+  ai:
+    google:
+      genai:
+        api-key: ${SPRING_AI_GOOGLE_GENAI_API_KEY:demo-key}
+        chat:
+          model: gemini-3.5-flash-lite
+    tools:
+      # 도구 호출 루프 안전장치: 한 턴(turn) 안에서의 호출 횟수 제한
+      limits:
+        max-calls-per-tool-default: 3
+        max-total-tool-calls: 10
+        max-calls-per-tool:
+          # 도구 검색은 조금 더 여유 있게 허용
+          toolSearchTool: 5
+        # 제한 초과 시 예외 대신 "제한 초과" 메시지를 모델에게 돌려주어 스스로 마무리하게 합니다.
+        on-limit-exceeded: return-error-response
+
+logging:
+  level:
+    io.github.cmsong111.tool_search: DEBUG

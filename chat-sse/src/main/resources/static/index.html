@@ -176,44 +176,53 @@
     return bubble;
   }
 
-  async function sendMessage() {
+  // 현재 진행 중인 스트림 (중지 버튼으로 연결을 끊으면 서버의 업스트림 호출도 취소됩니다)
+  let currentEventSource = null;
+
+  function finishStreaming() {
+    if (currentEventSource) {
+      currentEventSource.close();
+      currentEventSource = null;
+    }
+    userInput.disabled = false;
+    sendBtn.textContent = '전송';
+    userInput.focus();
+  }
+
+  function sendMessage() {
     const text = userInput.value.trim();
     if (!text) return;
 
     appendMessage(text, 'user');
     userInput.value = '';
     userInput.disabled = true;
-    sendBtn.disabled = true;
+    sendBtn.textContent = '중지';
 
     const botBubble = appendMessage('', 'bot');
 
-    try {
-      const url = `/api/chat/stream?message=${encodeURIComponent(text)}&conversationId=${encodeURIComponent(conversationId)}`;
-      const eventSource = new EventSource(url);
+    const url = `/api/chat/stream?message=${encodeURIComponent(text)}&conversationId=${encodeURIComponent(conversationId)}`;
+    currentEventSource = new EventSource(url);
 
-      eventSource.onmessage = (event) => {
-        botBubble.textContent += event.data;
-        messagesContainer.scrollTop = messagesContainer.scrollHeight;
-      };
+    currentEventSource.onmessage = (event) => {
+      botBubble.textContent += event.data;
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    };
 
-      eventSource.onerror = (err) => {
-        eventSource.close();
-        userInput.disabled = false;
-        sendBtn.disabled = false;
-        userInput.focus();
-      };
-    } catch (err) {
-      botBubble.textContent = "오류가 발생했습니다: " + err.message;
-      userInput.disabled = false;
-      sendBtn.disabled = false;
-    }
+    // 서버가 스트림을 정상 종료해도 EventSource는 onerror를 호출하므로, 여기서 연결을 닫아 자동 재연결을 막습니다.
+    currentEventSource.onerror = () => finishStreaming();
   }
 
-  sendBtn.addEventListener('click', sendMessage);
+  sendBtn.addEventListener('click', () => {
+    if (currentEventSource) {
+      finishStreaming(); // 스트리밍 중 클릭 → 중지
+    } else {
+      sendMessage();
+    }
+  });
   userInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      sendMessage();
+      if (!currentEventSource) sendMessage();
     }
   });
 

@@ -1,0 +1,10 @@
+# 원격 MCP 서버(mcp-server-webmvc) 연결 — 먼저 ./gradlew :mcp-server-webmvc:bootRun 으로 서버를 띄워 두세요.
+spring:
+  ai:
+    mcp:
+      client:
+        streamable-http:
+          connections:
+            order-server:
+              url: ${MCP_ORDER_SERVER_URL:http://localhost:8092}
+              endpoint: /mcp

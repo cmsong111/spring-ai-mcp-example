@@ -1,0 +1,47 @@
+server:
+  port: 8096
+
+spring:
+  application:
+    name: observability-evaluation
+  ai:
+    google:
+      genai:
+        api-key: ${SPRING_AI_GOOGLE_GENAI_API_KEY:demo-key}
+        chat:
+          model: gemini-3.5-flash-lite
+    chat:
+      # ChatClient 관측: 프롬프트/응답 내용을 로그로 남김 (민감정보 노출 주의 — 운영에서는 false 권장)
+      client:
+        observations:
+          log-prompt: true
+          log-completion: true
+      # ChatModel 관측
+      observations:
+        log-prompt: true
+        log-completion: true
+        include-error-logging: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics, prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        gen_ai.client.operation: true
+        spring.ai.chat.client: true
+  tracing:
+    sampling:
+      probability: 1.0
+    export:
+      zipkin:
+        endpoint: http://localhost:9411/api/v2/spans
+
+logging:
+  pattern:
+    # 로그에 traceId/spanId 포함
+    correlation: '[${spring.application.name:},%X{traceId:-},%X{spanId:-}] '

@@ -54,5 +54,6 @@ subprojects {
 
     tasks.withType<Test> {
         useJUnitPlatform()
+        environment(System.getenv())
     }
 }

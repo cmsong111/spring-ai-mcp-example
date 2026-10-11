@@ -1,0 +1,28 @@
+services:
+  zipkin:
+    image: 'openzipkin/zipkin:latest'
+    ports:
+      - '9411:9411'
+
+  prometheus:
+    image: 'prom/prometheus:latest'
+    ports:
+      - '9090:9090'
+    volumes:
+      - './docker/prometheus.yml:/etc/prometheus/prometheus.yml:ro'
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    labels:
+      org.springframework.boot.ignore: true
+
+  grafana:
+    image: 'grafana/grafana:latest'
+    ports:
+      - '3000:3000'
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: 'true'
+      GF_AUTH_ANONYMOUS_ORG_ROLE: 'Admin'
+    volumes:
+      - './docker/grafana/provisioning:/etc/grafana/provisioning:ro'
+    labels:
+      org.springframework.boot.ignore: true

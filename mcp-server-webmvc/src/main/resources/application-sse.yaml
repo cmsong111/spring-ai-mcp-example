@@ -1,0 +1,10 @@
+# 레거시 HTTP+SSE 전송 방식으로 기동합니다: ./gradlew :mcp-server-webmvc:bootRun --args='--spring.profiles.active=sse'
+#   - GET  /sse          : 클라이언트가 SSE 연결을 맺고 메시지 엔드포인트 주소를 전달받음
+#   - POST /mcp/message  : 클라이언트 → 서버 JSON-RPC 요청
+spring:
+  ai:
+    mcp:
+      server:
+        protocol: sse
+        sse-endpoint: /sse
+        sse-message-endpoint: /mcp/message

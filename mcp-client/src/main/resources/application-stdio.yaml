@@ -1,0 +1,15 @@
+# 로컬 MCP 서버(mcp-server-stdio) 연결 — 먼저 ./gradlew :mcp-server-stdio:bootJar 로 jar를 만들어 두세요.
+# MCP 클라이언트가 아래 명령으로 서버를 자식 프로세스로 실행하고 stdin/stdout으로 JSON-RPC를 주고받습니다.
+# 경로는 실행 디렉터리(bootRun 시 mcp-client 모듈 디렉터리) 기준입니다.
+spring:
+  ai:
+    mcp:
+      client:
+        stdio:
+          connections:
+            article-server:
+              # 클라이언트 애플리케이션과 같은 JDK로 서버 jar를 실행합니다.
+              command: ${java.home}/bin/java
+              args:
+                - -jar
+                - ${MCP_STDIO_SERVER_JAR:../mcp-server-stdio/build/libs/mcp-server-stdio-0.1.0.jar}
